@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Does an expensive college pay off?</title>
+<!--PLOTLY-->
+<style>
+  :root {
+    --surface: #fcfcfb; --text: #0b0b0b; --text-2: #52514e; --muted: #8a8984;
+    --border: #dcdbd5; --you: #0b0b0b;
+  }
+  body { margin: 0; background: var(--surface); color: var(--text); font-family: Helvetica, Arial, sans-serif; }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 20px 48px; }
+  header { padding: 28px 0 8px; }
+  h1 { font-size: 28px; margin: 0 0 6px; }
+  .lede { color: var(--text-2); font-size: 16px; margin: 0; }
+
+  /* one input bar, pinned while scrolling */
+  .picker { position: sticky; top: 0; z-index: 10; background: rgba(252,252,251,0.96);
+            border-bottom: 1px solid var(--border); padding: 12px 0; margin-bottom: 8px; backdrop-filter: blur(4px); }
+  .picker .row { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end; }
+  .picker label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--text-2); }
+  .picker input, .picker select { font-size: 15px; padding: 8px 10px; border: 1px solid var(--border);
+            border-radius: 6px; background: white; color: var(--text); min-width: 300px; }
+  .picker button { font-size: 14px; padding: 9px 14px; border: 1px solid var(--border); border-radius: 6px;
+            background: white; cursor: pointer; color: var(--text-2); }
+  .picker button:hover { border-color: var(--text-2); }
+  .you-line { font-size: 15px; margin: 10px 0 0; min-height: 20px; }
+  .you-line .mark { display: inline-block; width: 11px; height: 11px; background: var(--you);
+            transform: rotate(45deg); margin: 0 6px 1px 2px; }
+  .hint { color: #d03b3b; }
+
+  section { padding: 22px 0 6px; }
+  .fig-num { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  h2 { font-size: 21px; margin: 2px 0 4px; }
+  .cap { color: var(--text-2); font-size: 14px; margin: 0 0 4px; max-width: 860px; }
+  .callout { font-size: 15px; margin: 6px 0 0; min-height: 20px; }
+  .source { color: var(--muted); font-size: 12px; margin-top: 26px; border-top: 1px solid var(--border); padding-top: 12px; }
+  @media (max-width: 720px) { .picker input, .picker select { min-width: 0; width: 100%; } .picker label { width: 100%; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Does an expensive college pay off?</h1>
+    <p class="lede">Enter your school and major. All three figures update to show where you land.</p>
+  </header>
+
+  <div class="picker">
+    <div class="row">
+      <label>Your school
+        <input id="school" list="schoolList" placeholder="Start typing a college…" autocomplete="off">
+        <datalist id="schoolList"></datalist>
+      </label>
+      <label>Your major (bachelor's)
+        <select id="major"></select>
+      </label>
+      <button id="clear" type="button">Clear</button>
+    </div>
+    <div class="you-line" id="youLine"></div>
+  </div>
+
+  <section>
+    <div class="fig-num">Figure 1 · Price vs. earnings</div>
+    <h2>Paying more is only loosely tied to earning more</h2>
+    <p class="cap">Each dot is a four-year college. Net price is the average yearly cost after grants; earnings are
+      the median for former students 10 years after they started (all majors). Click a sector in the legend to hide it.</p>
+    <div id="fig1"></div>
+    <p class="callout" id="call1"></p>
+  </section>
+
+  <section>
+    <div class="fig-num">Figure 2 · Earnings by major</div>
+    <h2>What you study matters more than where you study it</h2>
+    <p class="cap">Bars show the national median salary 5 years after graduating for the most common majors.
+      The thin gray line shows the range for the middle half of schools offering that major.</p>
+    <div id="fig2"></div>
+    <p class="callout" id="call2"></p>
+  </section>
+
+  <section>
+    <div class="fig-num">Figure 3 · Your major at every school</div>
+    <h2 id="h3">Where your school lands within your major</h2>
+    <p class="cap" id="cap3">Each bar counts schools whose graduates in this major earn a given amount 5 years after graduating.</p>
+    <div id="fig3"></div>
+    <p class="callout" id="call3"></p>
+  </section>
+
+  <p class="source">Source: U.S. Department of Education, College Scorecard (June 2026 release). Earnings and net price cover
+    federal financial aid recipients only. Programs with too few graduates are suppressed by the Department for privacy.</p>
+</div>
+
+<script>
+const DATA = /*DATA*/null;
+const S = DATA.schools.map(([label, sector, net, earn10]) => ({ label, sector, net, earn10 }));
+const M = DATA.majors.map(([name, short, n, nat, p25, p75]) => ({ name, short, n, nat, p25, p75 }));
+const byMajor = {}, bySchool = {};
+DATA.programs.forEach(([m, s, earn]) => {
+  const p = { m, s, earn };
+  (byMajor[m] ||= []).push(p); (bySchool[s] ||= []).push(p);
+});
+const labelIdx = new Map(S.map((s, i) => [s.label.toLowerCase(), i]));
+
+const C = { text: "#0b0b0b", text2: "#52514e", grid: "#e6e5e0", context: "#c9c8c2", bar: "#86b6ef",
+            barSel: "#2a78d6", below: "#9ec5f4", you: "#0b0b0b" };
+const SECTORS = [["Public", "#2a78d6", "circle"], ["Private nonprofit", "#eb6834", "diamond"],
+                 ["Private for-profit", "#1baf7a", "triangle-up"]];
+const FONT = { family: "Helvetica, Arial, sans-serif", size: 13, color: C.text };
+const CFG = { responsive: true, displaylogo: false,
+              modeBarButtonsToRemove: ["select2d", "lasso2d", "autoScale2d", "toggleSpikelines"],
+              toImageButtonOptions: { format: "png", scale: 2 } };
+const usd = v => v == null ? "n/a" : "$" + Math.round(v).toLocaleString("en-US");
+const nameOf = i => S[i].label.replace(/ \([A-Z]{2}\)$/, "");
+const layout = extra => Object.assign({
+  font: FONT, paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(0,0,0,0)",
+  hoverlabel: { bgcolor: "white", font: { size: 13 } }
+}, extra);
+const youAnn = (x, y, text, ax, ay) => ({ x, y, text: `<b>${text}</b>`, showarrow: true, arrowhead: 0,
+  arrowcolor: C.you, ax, ay, font: { size: 13, color: C.text }, bgcolor: "rgba(255,255,255,0.9)",
+  bordercolor: C.you, borderwidth: 1, borderpad: 3 });
+
+const schoolIn = document.getElementById("school"), majorSel = document.getElementById("major");
+document.getElementById("schoolList").innerHTML = S.map(s => `<option value="${s.label.replace(/"/g, "&quot;")}">`).join("");
+
+const state = { s: null, m: null };
+const mine = () => state.s == null || state.m == null ? null
+  : (bySchool[state.s] || []).find(p => p.m === state.m) || null;
+
+function fillMajors() {
+  const list = state.s != null && bySchool[state.s]
+    ? bySchool[state.s].map(p => p.m)
+    : M.map((_, i) => i);
+  list.sort((a, b) => M[a].name.localeCompare(M[b].name));
+  majorSel.innerHTML = `<option value="">— choose a major —</option>` +
+    list.map(i => `<option value="${i}">${M[i].name}</option>`).join("");
+  majorSel.value = state.m != null && list.includes(state.m) ? state.m : "";
+  if (majorSel.value === "") state.m = null;
+}
+
+// ---------------- Figure 1: scatter ----------------
+function draw1() {
+  const traces = SECTORS.map(([sec, col, sym]) => {
+    const d = S.map((x, i) => ({ ...x, i })).filter(x => x.sector === sec && x.net != null && x.earn10 != null);
+    return { type: "scatter", mode: "markers", name: sec, x: d.map(x => x.net), y: d.map(x => x.earn10),
+      text: d.map(x => x.label), marker: { size: 8, color: col, symbol: sym, opacity: 0.6, line: { width: 1, color: "white" } },
+      hovertemplate: "<b>%{text}</b><br>Net price: $%{x:,.0f}<br>Median earnings: $%{y:,.0f}<extra>" + sec + "</extra>" };
+  });
+  const s = state.s != null ? S[state.s] : null, ann = [];
+  let call = "";
+  if (s && s.net != null && s.earn10 != null) {
+    traces.push({ type: "scatter", mode: "markers", name: "Your school", x: [s.net], y: [s.earn10],
+      marker: { size: 20, color: C.you, symbol: "star", line: { width: 2, color: "white" } },
+      hovertemplate: `<b>${s.label}</b><br>Net price: $%{x:,.0f}<br>Median earnings: $%{y:,.0f}<extra>You</extra>` });
+    ann.push(youAnn(s.net, s.earn10, nameOf(state.s), 50, -40));
+    const all = S.filter(x => x.net != null && x.earn10 != null && x !== s);
+    const pct = f => Math.min(99, Math.floor(100 * all.filter(f).length / all.length));
+    const cheaper = pct(x => x.net < s.net) / 100, earnsLess = pct(x => x.earn10 < s.earn10) / 100;
+    call = `<b>${nameOf(state.s)}</b> costs ${usd(s.net)} a year after grants (more than ${Math.round(cheaper * 100)}% of colleges) ` +
+           `and its former students earn ${usd(s.earn10)} (more than ${Math.round(earnsLess * 100)}% of colleges).`;
+  } else if (s) call = `${nameOf(state.s)} doesn't report both net price and earnings, so it isn't plotted.`;
+  document.getElementById("call1").innerHTML = call;
+  Plotly.react("fig1", traces, layout({
+    height: 520, margin: { l: 80, r: 20, t: 10, b: 60 },
+    legend: { orientation: "h", x: 0, y: 1.06, font: { size: 13 } },
+    xaxis: { title: { text: "Average net price per year" }, tickprefix: "$", tickformat: ",.0f", showgrid: false, zeroline: false },
+    yaxis: { title: { text: "Median earnings 10 years after entry" }, tickprefix: "$", tickformat: ",.0f", gridcolor: C.grid, zeroline: false },
+    annotations: ann
+  }), CFG);
+}
+
+// ---------------- Figure 2: bar chart by major ----------------
+function draw2() {
+  let rows = DATA.top.slice();
+  if (state.m != null && !rows.includes(state.m)) rows.push(state.m);
+  rows.sort((a, b) => M[a].nat - M[b].nat);
+  const y = rows.map(i => M[i].short);
+  const traces = [{
+    type: "bar", orientation: "h", x: rows.map(i => M[i].nat), y, name: "National median",
+    marker: { color: rows.map(i => i === state.m ? C.barSel : C.bar) },
+    customdata: rows.map(i => [M[i].name, M[i].p25, M[i].p75, M[i].n]),
+    error_x: { type: "data", symmetric: false, array: rows.map(i => M[i].p75 - M[i].nat),
+               arrayminus: rows.map(i => M[i].nat - M[i].p25), color: "#8a8984", thickness: 1.5, width: 0 },
+    hovertemplate: "<b>%{customdata[0]}</b><br>National median: $%{x:,.0f}<br>Middle half of schools: $%{customdata[1]:,.0f}–$%{customdata[2]:,.0f}" +
+                   "<br>%{customdata[3]} schools reporting<extra></extra>"
+  }];
+  const p = mine(), ann = [];
+  let call = "";
+  if (p) {
+    traces.push({ type: "scatter", mode: "markers", x: [p.earn], y: [M[p.m].short], name: "Your school",
+      marker: { size: 16, color: C.you, symbol: "diamond", line: { width: 2, color: "white" } },
+      hovertemplate: `<b>${nameOf(state.s)}</b><br>${M[p.m].name}: $%{x:,.0f}<extra>You</extra>` });
+    ann.push(youAnn(p.earn, M[p.m].short, nameOf(state.s), 60, -26));
+    const rank = rows.slice().reverse().indexOf(p.m) + 1;
+    const diff = p.earn / M[p.m].nat - 1;
+    call = `Nationally, <b>${M[p.m].name}</b> ranks #${rank} of the ${rows.length} majors shown. ` +
+           `${nameOf(state.s)}'s graduates earn ${usd(p.earn)}, ${Math.abs(Math.round(diff * 100))}% ${diff >= 0 ? "above" : "below"} the national median of ${usd(M[p.m].nat)}.`;
+  } else if (state.m != null) {
+    call = `<b>${M[state.m].name}</b>: national median ${usd(M[state.m].nat)}. Pick a school to place it on this chart.`;
+  }
+  document.getElementById("call2").innerHTML = call;
+  Plotly.react("fig2", traces, layout({
+    height: 60 + rows.length * 26, margin: { l: 210, r: 30, t: 10, b: 56 }, showlegend: false, bargap: 0.3,
+    xaxis: { title: { text: "Median earnings 5 years after graduation" }, tickprefix: "$", tickformat: ",.0f",
+             gridcolor: C.grid, zeroline: false, rangemode: "tozero" },
+    yaxis: { automargin: true, tickfont: { size: 13 } }, annotations: ann
+  }), CFG);
+}
+
+// ---------------- Figure 3: histogram for the chosen major ----------------
+function draw3() {
+  const m = state.m;
+  if (m == null) {
+    document.getElementById("h3").textContent = "Where your school lands within your major";
+    document.getElementById("call3").innerHTML = "Choose a major above to see its earnings at every school.";
+    Plotly.react("fig3", [], layout({ height: 120, margin: { t: 0, b: 0 }, xaxis: { visible: false }, yaxis: { visible: false } }), CFG);
+    return;
+  }
+  const peers = byMajor[m], p = mine(), maj = M[m];
+  document.getElementById("h3").textContent = `${maj.name} at ${peers.length} schools`;
+  const bins = { start: 0, end: 300000, size: peers.length > 150 ? 5000 : 10000 };
+  const hov = "%{y} schools earn $%{x:,.0f} range<extra></extra>";
+  const traces = p ? [
+      { type: "histogram", x: peers.filter(q => q.earn < p.earn).map(q => q.earn), xbins: bins, name: "Below your school",
+        marker: { color: C.below, line: { width: 1, color: "white" } }, hovertemplate: "%{y} schools<extra>below you</extra>" },
+      { type: "histogram", x: peers.filter(q => q.earn >= p.earn && q !== p).map(q => q.earn), xbins: bins, name: "At or above your school",
+        marker: { color: C.context, line: { width: 1, color: "white" } }, hovertemplate: "%{y} schools<extra>at or above you</extra>" }]
+    : [{ type: "histogram", x: peers.map(q => q.earn), xbins: bins, name: "Schools",
+         marker: { color: C.context, line: { width: 1, color: "white" } }, hovertemplate: "%{y} schools<extra></extra>" }];
+  const shapes = [{ type: "line", x0: maj.nat, x1: maj.nat, yref: "paper", y0: 0, y1: 1,
+                    line: { color: C.text2, width: 1.5, dash: "dot" } }];
+  const ann = [{ x: maj.nat, yref: "paper", y: 1, text: `National median ${usd(maj.nat)}`, showarrow: false,
+                 xanchor: "right", xshift: -4, yanchor: "top", font: { size: 12, color: C.text2 } }];
+  let call = "";
+  if (p) {
+    shapes.push({ type: "line", x0: p.earn, x1: p.earn, yref: "paper", y0: 0, y1: 0.9, line: { color: C.you, width: 3 } });
+    ann.push(Object.assign(youAnn(p.earn, 0.9, `${nameOf(state.s)}: ${usd(p.earn)}`, 0, -22), { yref: "paper" }));
+    const below = peers.filter(q => q.earn < p.earn).length;
+    const pct = peers.length > 1 ? below / (peers.length - 1) : null;
+    call = pct == null ? `${nameOf(state.s)} is the only school reporting this major.` :
+      `${nameOf(state.s)}'s ${maj.short} graduates out-earn those at <b>${Math.min(99, Math.floor(pct * 100))}%</b> of the ` +
+      `${peers.length - 1} other schools (blue bars).`;
+  } else if (state.s != null) {
+    call = `${nameOf(state.s)} has no reported earnings for this major.`;
+  }
+  document.getElementById("call3").innerHTML = call;
+  const xs = peers.map(q => q.earn);
+  Plotly.react("fig3", traces, layout({
+    height: 400, margin: { l: 60, r: 20, t: 30, b: 56 }, barmode: "stack", bargap: 0.04,
+    showlegend: !!p, legend: { orientation: "h", x: 1, xanchor: "right", y: 1.12, traceorder: "normal" },
+    xaxis: { title: { text: "Median earnings 5 years after graduation" }, tickprefix: "$", tickformat: ",.0f",
+             range: [Math.min(...xs) - 5000, Math.max(...xs) + 5000], showgrid: false, zeroline: false },
+    yaxis: { title: { text: "Number of schools" }, gridcolor: C.grid, zeroline: false },
+    shapes, annotations: ann
+  }), CFG);
+}
+
+function render() {
+  const p = mine(), line = document.getElementById("youLine");
+  if (state.s == null) line.innerHTML = `<span style="color:${C.text2}">No school selected: figures show all colleges.</span>`;
+  else line.innerHTML = `<span class="mark"></span>You: <b>${nameOf(state.s)}</b>` +
+    (state.m != null ? ` · ${M[state.m].name}` + (p ? ` · ${usd(p.earn)} five years out` : "") : "");
+  draw1(); draw2(); draw3();
+}
+
+schoolIn.addEventListener("change", () => {
+  const v = schoolIn.value.trim().toLowerCase();
+  if (v === "") { state.s = null; fillMajors(); render(); return; }
+  const i = labelIdx.get(v);
+  if (i == null) { document.getElementById("youLine").innerHTML = `<span class="hint">Pick a school from the list (name and state).</span>`; return; }
+  state.s = i; fillMajors(); render();
+});
+majorSel.addEventListener("change", () => { state.m = majorSel.value === "" ? null : +majorSel.value; render(); });
+document.getElementById("clear").addEventListener("click", () => {
+  state.s = null; state.m = null; schoolIn.value = ""; fillMajors(); render();
+});
+
+// Default example so the page opens with something highlighted
+state.s = labelIdx.get("william & mary (va)") ?? null;
+fillMajors();
+const econ = M.findIndex(x => x.name === "Economics");
+if ((bySchool[state.s] || []).some(p => p.m === econ)) { state.m = econ; majorSel.value = econ; }
+schoolIn.value = state.s != null ? S[state.s].label : "";
+render();
+</script>
+</body>
+</html>
