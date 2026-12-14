@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Does an Expensive College Pay Off?</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="js/plotly.min.js"></script>
+    <script src="data/site_data.js"></script>
+</head>
+
+<body>
+    <header>
+        <h1>Does an Expensive College Pay Off?</h1>
+        <p>DATA 303 Final Project by Gavin N, Wyatt T, and Harrison G</p>
+        <nav>
+            <ul>
+                <li><a href="#intro">Our Question</a></li>
+                <li><a href="#school">The School</a></li>
+                <li><a href="#major">The Major</a></li>
+                <li><a href="#conclusion">Conclusion</a></li>
+                <li><a href="#references">References</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <section id="intro">
+            <h2>Our Question</h2>
+            <p class="todo">[Write-up: research question, who this is for, and how to use the school and major boxes
+                below.]</p>
+            <p class="todo">[Write-up: data and cleaning. College Scorecard institution and field-of-study files,
+                1,935 schools and 25,523 bachelor's programs after cleaning.]</p>
+        </section>
+
+        <!-- The picker updates every figure on the page -->
+        <div id="picker">
+            <label for="state-select">State:</label>
+            <select id="state-select"></select>
+            <label for="school-select">Choose a school:</label>
+            <select id="school-select"></select>
+            <label for="major-select">Choose a major:</label>
+            <select id="major-select"></select>
+            <p id="picker-msg"></p>
+        </div>
+
+        <p id="snapshot"></p>
+
+        <section id="school">
+            <h2>Part 1: The School</h2>
+
+            <div id="chart1"></div>
+            <p class="caption">Figure 1: Net price vs. median earnings 10 years after enrolling for 1,591 four-year
+                colleges. Hover over a point to see the school, or drag to zoom in (double-click to reset).
+                Data: College Scorecard institution file.</p>
+            <p class="todo">[Write-up: Figure 1 findings (r = 0.30, about $53k at the cheapest fifth of schools vs.
+                about $70k at the most expensive fifth).]</p>
+
+            <div id="chart2"></div>
+            <p class="caption">Figure 2: Average net price per year at the selected school for each family income
+                bracket, compared to the median school in the same sector. The dotted line is the sticker price.
+                Data: College Scorecard institution file.</p>
+            <p class="todo">[Write-up: sticker price vs. net price (sticker r = 0.51, net r = 0.30, Harvard example).]</p>
+
+            <div id="chart3"></div>
+            <p class="caption">Figure 3: Median earnings 10 years after enrolling plotted against four different
+                school characteristics. All four use the same y-axis, and the black line is the line of best fit.
+                Data: College Scorecard institution file.</p>
+            <p class="todo">[Write-up: SAT (r = 0.72) and Pell share (r = -0.51) vs. net price (r = 0.30), selection
+                bias.]</p>
+        </section>
+
+        <section id="major">
+            <h2>Part 2: The Major</h2>
+
+            <div id="chart4"></div>
+            <p class="caption">Figure 4: Earnings 5 years after graduating for the 24 majors offered at 300 or more
+                schools (n = number of schools). Hover over a box to see the exact percentiles.
+                Data: College Scorecard field-of-study file.</p>
+            <p class="todo">[Write-up: major explains about 60% of the variation in earnings vs. about 36% for school;
+                which majors are tight and which are spread out.]</p>
+
+            <div id="chart5"></div>
+            <p class="caption">Figure 5: Median earnings for the selected major at every school that reports it, in
+                $5,000 bins. Hover over a bar to see how many schools are in it.
+                Data: College Scorecard field-of-study file.</p>
+            <p class="todo">[Write-up: where the selected school lands for its major (W&amp;M Economics: $110,622,
+                above 83% of schools).]</p>
+
+            <div id="chart6"></div>
+            <p class="caption">Figure 6: Median federal loan debt at graduation vs. median earnings 5 years after
+                graduating for each school's program in the selected major. Hover over a point to see the school.
+                Programs with no debt data are left out.
+                Data: College Scorecard field-of-study file.</p>
+            <p class="todo">[Write-up: debt-to-earnings by sector (0.33 public, 0.39 private nonprofit, 0.57
+                for-profit). Note that debt only counts federal loans, which is why values stop around $27k.]</p>
+        </section>
+
+        <section id="conclusion">
+            <h2>Conclusion</h2>
+            <p class="todo">[Write-up: connect the figures and tie to Chetty, Deming &amp; Friedman (2023).]</p>
+
+            <h2>Limitations</h2>
+            <p class="todo">[Write-up: federal aid students only, correlation not causation, earnings measured from
+                entry vs. from graduation, small programs suppressed, small for-profit group.]</p>
+        </section>
+
+        <section id="references">
+            <h2>References</h2>
+            <ul>
+                <li>U.S. Department of Education. <i>College Scorecard data</i> (institution-level and field-of-study
+                    files, updated June 10, 2026). <a href="https://collegescorecard.ed.gov/data/">https://collegescorecard.ed.gov/data/</a>.
+                    Institution file used for Figures 1-3, field-of-study file used for Figures 4-6.</li>
+                <li>Chetty, R., Deming, D. J., &amp; Friedman, J. N. (2023). <i>Diversifying Society's Leaders? The
+                    Determinants and Causal Effects of Admission to Highly Selective Private Colleges.</i> NBER Working
+                    Paper 31492.</li>
+                <li>Plotly Technologies Inc. <i>Plotly.js</i>. <a href="https://plotly.com/javascript/">https://plotly.com/javascript/</a></li>
+            </ul>
+        </section>
+    </main>
+
+    <footer>
+        DATA 303 Data Visualization, Fall 2026. Gavin N, Wyatt T, and Harrison G.
+    </footer>
+
+    <script src="js/app.js"></script>
+</body>
+
+</html>

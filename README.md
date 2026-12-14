@@ -1,5 +1,5 @@
 # Does an Expensive College Pay Off?
-**DATA 303 Data Visualization, Final Project** · Gavin N, Wyatt T, Harrison G · Last updated November 23, 2026
+**DATA 303 Data Visualization, Final Project** · Gavin N, Wyatt T, Harrison G · Last updated December 14, 2026
 
 **Research question:** Does attending a more expensive college lead to better career outcomes, or do
 expensive schools mostly enroll students who would earn more anyway? And how much does your *major*
@@ -18,10 +18,24 @@ each highlighting one example school and major (currently **William & Mary, Econ
 | 2 | Box plot | Field-of-study file | Earnings 5 years after graduating for the 24 most common majors. Each box = middle 50% of schools offering that major, whiskers = 10th–90th percentile. Economics highlighted; W&M's value marked. |
 | 3 | Histogram | Field-of-study file | Economics earnings at all 360 schools reporting it. Blue = schools whose graduates earn less than W&M's; lines for W&M and the national median. |
 
-**Planned final format:** a website where the reader types in their school and major once, and all three figures
-update to highlight where they land (this covers the interactivity requirement: at least half of figures interactive).
-A working prototype of that page is in `_archive/figures/college_payoff_interactive.html` (built with Plotly);
-it still needs to be restyled to match the final static figures.
+**Final format: website (`site/`).** The reader picks a school and major once (sticky bar at the top) and all six
+figures update to highlight where they land. Every figure is interactive (hover details, zoom), well above the
+"at least half" requirement. Open `site/index.html` in any browser; it works offline (Plotly is bundled in `site/js/`).
+
+Website figure order (numbers on the site differ from the notebook):
+
+| Site # | Chart type | Dataset | What it shows | Notebook # |
+|---|---|---|---|---|
+| 1 | Scatter plot | Institution | Net price vs. 10-yr earnings, colored by sector, your school starred | 1 |
+| 2 | Line/dot chart | Institution | Your school's net price at each family-income bracket vs. the median school in its sector, with sticker price | new |
+| 3 | Small multiples (4 scatters, shared y) | Institution | Net price (r=0.30), sticker (0.51), SAT (0.72), Pell share (−0.51) vs. earnings | new |
+| 4 | Box plot | Field of study | Earnings by major (24 common majors + yours), your school starred | 2 |
+| 5 | Histogram | Field of study | Your major's earnings across schools, split at your school | 3 |
+| 6 | Scatter plot | Field of study | Debt at graduation vs. 5-yr earnings for your major, colored by sector | new |
+
+To rebuild the site data after changing the cleaned CSVs: `python code/build_site_data.py` (writes `site/data/site_data.js`).
+Site code: `site/index.html` (text and layout), `site/css/style.css`, `site/js/app.js` (all six figures and the picker).
+Orange italic `[Write-up: ...]` lines in `index.html` (class `todo`) mark where the written narrative goes.
 
 ## 2. Key findings (the story)
 
@@ -133,8 +147,8 @@ change `example_school` / `example_major` in the notebook's fourth cell.
 
 ## 7. Next steps
 - [ ] Write the narrative (question → Figure 1 → Figure 2 → Figure 3 → conclusion and limitations).
-- [ ] Build the website: one school/major input that updates all three figures (start from the archived prototype,
-      restyle to match the final figures). Host on GitHub Pages like the example projects in `docs/`.
+- [x] Build the website: one school/major input that updates all six figures (`site/`).
+- [ ] Paste the narrative into the orange `[Write-up: ...]` lines in `site/index.html`, then host `site/` on GitHub Pages like the example projects in `docs/`.
 - [ ] Progress report: one-page write-up + PDF of the three figures (in `figures/`).
 - [ ] Reference list with consistent formatting; say which figure uses which dataset.
 

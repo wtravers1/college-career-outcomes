@@ -1,0 +1,118 @@
+html {
+    background-color: white;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 100%;
+}
+
+body {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 2em;
+}
+
+header {
+    margin-top: 2em;
+}
+
+h1 {
+    font-size: 2.2em;
+    margin-bottom: 0.2em;
+}
+
+h2 {
+    color: darkslategray;
+    margin-top: 1.5em;
+}
+
+p,
+ul li {
+    font-size: 1.1em;
+    line-height: 1.5;
+}
+
+nav {
+    border-bottom-style: solid;
+    border-bottom-width: 0.1em;
+    padding-bottom: 0.8em;
+}
+
+nav ul {
+    margin: 0;
+    padding: 0;
+    list-style-type: none;
+    display: flex;
+    justify-content: space-around;
+    flex-wrap: wrap;
+}
+
+nav ul li a {
+    display: block;
+    border: 3px solid;
+    border-radius: .5em;
+    border-color: slategray;
+    padding: .4em 1em;
+    margin: .4em;
+    text-decoration: none;
+    color: black;
+}
+
+nav ul li a:hover {
+    background-color: lightskyblue;
+}
+
+/* School and major picker */
+#picker {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background-color: whitesmoke;
+    border: 1px solid lightgray;
+    padding: 0.8em 1em;
+    margin: 1em 0;
+}
+
+#picker label {
+    font-weight: bold;
+    margin-right: 0.4em;
+}
+
+#picker select {
+    font-size: 1em;
+    padding: 0.3em;
+    width: 300px;
+    margin-right: 1.2em;
+}
+
+#picker #state-select {
+    width: 80px;
+}
+
+#picker-msg {
+    color: firebrick;
+    font-size: 0.9em;
+    margin: 0.4em 0 0 0;
+}
+
+section {
+    margin-bottom: 2em;
+}
+
+.caption {
+    font-size: 0.95em;
+    color: dimgray;
+    margin-top: 0.2em;
+}
+
+/* Spots where the written narrative still needs to go (delete when filled in) */
+.todo {
+    color: darkorange;
+    font-style: italic;
+}
+
+footer {
+    border-top: 1px solid lightgray;
+    margin-top: 3em;
+    padding: 1em 0 3em 0;
+    color: dimgray;
+    font-size: 0.9em;
+}
