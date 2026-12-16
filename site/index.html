@@ -28,10 +28,12 @@
     <main>
         <section id="intro">
             <h2>Our Question</h2>
-            <p class="todo">[Write-up: research question, who this is for, and how to use the school and major boxes
-                below.]</p>
-            <p class="todo">[Write-up: data and cleaning. College Scorecard institution and field-of-study files,
-                1,935 schools and 25,523 bachelor's programs after cleaning.]</p>
+            <p>When deciding where to go to college, one question students and families may have is whether paying more for a college is actually worth it. Our research question is whether attending a more expensive college is associated with better career outcomes, as well as how much a student's major matters compared to the college they attend. We wanted to look at earnings after college, but also consider how much students are paying and how much debt they graduate with.</p>
+            <p>At the top of our website, users can select a state, college, and major. The visualizations then update based on their selection. Users can also hover over the graphs to see more information and zoom in on the data. For our write-up, we use William &amp; Mary and economics as an example.</p>
+
+            <h3>Research Question and Data</h3>
+            <p>Our data is from the U.S. Department of Education's College Scorecard, specifically the institution-level and field-of-study datasets (June 10, 2026 update). To clean our data, we removed unnecessary variables, handled missing and suppressed values, filtered for operating institutions that primarily award bachelor's degrees, and merged the datasets based on institution IDs. We also filtered for bachelor's programs with reported five-year earnings. This left us with 1,935 institutions and 25,523 degree programs across 306 majors. For our institution-level analysis, we used 1,591 institutions with complete core data.</p>
+            <p>For our school-level visualizations, we looked at net price, sticker price, and other school characteristics in relation to median earnings 10 years after enrolling. For our major-level visualizations, we looked at median earnings five years after graduation and federal student loan debt at graduation. We used correlations and comparisons across schools and majors to analyze our data.</p>
         </section>
 
         <!-- The picker updates every figure on the page -->
@@ -50,72 +52,81 @@
         <section id="school">
             <h2>Part 1: The School</h2>
 
+            <h3>Figure 1 – Net Price vs. Earnings</h3>
             <div id="chart1"></div>
             <p class="caption">Figure 1: Net price vs. median earnings 10 years after enrolling for 1,591 four-year
                 colleges. Hover over a point to see the school, or drag to zoom in (double-click to reset).
                 Data: College Scorecard institution file.</p>
-            <p class="todo">[Write-up: Figure 1 findings (r = 0.30, about $53k at the cheapest fifth of schools vs.
-                about $70k at the most expensive fifth).]</p>
+            <p>Our first visualization is a scatter plot that compares annual net price to median earnings 10 years after enrolling for 1,591 colleges. We found a relatively weak positive correlation of 0.30. The median of the reported school earnings was approximately $53,500 for the least expensive fifth of schools compared to $70,000 for the most expensive fifth. However, there was still a lot of variation, with several less expensive schools having similar or higher earnings than more expensive schools. This shows that price alone is not a particularly strong indicator of earnings.</p>
 
+            <h3>Figure 2 – Sticker Price vs. Net Price</h3>
             <div id="chart2"></div>
             <p class="caption">Figure 2: Average net price per year at the selected school for each family income
                 bracket, compared to the median school in the same sector. The dotted line is the sticker price.
                 Data: College Scorecard institution file.</p>
-            <p class="todo">[Write-up: sticker price vs. net price (sticker r = 0.51, net r = 0.30, Harvard example).]</p>
+            <p>When looking at the cost of college, we also wanted to compare how much colleges advertise that they cost and what students actually pay after grants and scholarships. Figure 2 is a line graph that looks at the average net price per year at the selected school for each family income bracket and compares it to the median school in the same sector. For example, William &amp; Mary's average net price ranges from about $3,300 for the lowest income bracket to $37,000 for the highest.</p>
+            <p>We found that sticker price had a stronger correlation with earnings (0.51) than net price did (0.30). However, that does not mean students actually pay the sticker price. For example, Harvard has a sticker price of about $89,300 per year but an average net price of about $19,100, which is relatively similar to William &amp; Mary's average net price of $18,880. This is why we wanted to look at net price rather than solely focusing on the advertised cost of college.</p>
 
+            <h3>Figure 3 – Other Factors Associated with Earnings</h3>
             <div id="chart3"></div>
             <p class="caption">Figure 3: Median earnings 10 years after enrolling plotted against four different
                 school characteristics. All four use the same y-axis, and the black line is the line of best fit.
                 Data: College Scorecard institution file.</p>
-            <p class="todo">[Write-up: SAT (r = 0.72) and Pell share (r = -0.51) vs. net price (r = 0.30), selection
-                bias.]</p>
+            <p>Since the correlation between net price and earnings was relatively weak, we wanted to look at other characteristics of colleges. Figure 3 consists of four scatter plots that compare median earnings 10 years after enrolling against net price, sticker price, average incoming SAT score, and the percentage of students receiving Pell Grants. We used the same earnings scale for all four graphs to make them easier to compare.</p>
+            <p>Of the four characteristics, average SAT score had the strongest positive correlation with earnings (0.72). The percentage of students receiving Pell Grants had a negative correlation of -0.51. Both were stronger relationships than the one between net price and earnings (0.30). Only 978 of the 1,591 schools reported SAT scores. One limitation when looking at these relationships is that students attending more selective colleges may have already been more likely to earn higher salaries, regardless of where they went to college.</p>
         </section>
 
         <section id="major">
             <h2>Part 2: The Major</h2>
 
+            <h3>Figure 4 – Earnings by Major</h3>
             <div id="chart4"></div>
             <p class="caption">Figure 4: Earnings 5 years after graduating for the 24 majors offered at 300 or more
                 schools (n = number of schools). Hover over a box to see the exact percentiles.
                 Data: College Scorecard field-of-study file.</p>
-            <p class="todo">[Write-up: major explains about 60% of the variation in earnings vs. about 36% for school;
-                which majors are tight and which are spread out.]</p>
+            <p>Figure 4 uses box plots to compare median earnings five years after graduation across 24 majors that are reported by at least 300 schools. Each box shows the middle 50% of reported school earnings for that major, and the whiskers extend from the 10th to the 90th percentile. We ordered the majors by median earnings so users could compare both earnings and how much they vary across schools.</p>
+            <p>When looking at all 25,523 programs, we found that major alone accounted for approximately 60% of the variation in log earnings compared to about 36% for school alone. These are separate comparisons of program-level data and do not show causation. For example, the median school reporting mechanical engineering had earnings of approximately $96,400 compared to $44,300 for fine arts. We also found less variation across mechanical engineering programs than across economics, finance, and computer science programs. This suggests that how much the college a student attends matters may depend on what they choose to major in.</p>
 
+            <h3>Figure 5 – Comparing Schools Within a Major</h3>
             <div id="chart5"></div>
             <p class="caption">Figure 5: Median earnings for the selected major at every school that reports it, in
                 $5,000 bins. Hover over a bar to see how many schools are in it.
                 Data: College Scorecard field-of-study file.</p>
-            <p class="todo">[Write-up: where the selected school lands for its major (W&amp;M Economics: $110,622,
-                above 83% of schools).]</p>
+            <p>While Figure 4 looks at earnings across different majors, Figure 5 looks at how earnings vary across schools for the same major. We used a histogram with $5,000 intervals to show the distribution of earnings, highlight schools with earnings below the selected school, and show the national median reported by College Scorecard.</p>
+            <p>For example, William &amp; Mary's economics graduates have median earnings of $110,622 five years after graduation compared to the national economics median of $89,628. This places William &amp; Mary above 297 of the other 359 schools reporting economics, or approximately 83%. We wanted users to be able to see how their specific college and major compare nationally rather than just looking at overall earnings for the college.</p>
 
+            <h3>Figure 6 – Student Debt vs. Earnings</h3>
             <div id="chart6"></div>
             <p class="caption">Figure 6: Median federal loan debt at graduation vs. median earnings 5 years after
                 graduating for each school's program in the selected major. Hover over a point to see the school.
                 Programs with no debt data are left out.
                 Data: College Scorecard field-of-study file.</p>
-            <p class="todo">[Write-up: debt-to-earnings by sector (0.33 public, 0.39 private nonprofit, 0.57
-                for-profit). Note that debt only counts federal loans, which is why values stop around $27k.]</p>
+            <p>We also wanted to look at student debt because it is another factor when considering post-graduation earnings. Figure 6 is a scatter plot that compares median federal student loan debt at graduation to median earnings five years after graduation for the selected major. This allows users to compare how much debt graduates have and how much they earn across schools offering the same major.</p>
+            <p>Of the 360 economics programs, 247 have both earnings and debt data. William &amp; Mary has median debt of $20,059 and median earnings of $110,622, giving it a debt-to-earnings ratio of approximately 18% compared to about 20% at the median school reporting both. This is a comparison of two medians, not an estimate of how much an individual student pays toward their loans or how long it takes to pay them off. Our data also only includes federal student loan debt, not private loans.</p>
         </section>
 
         <section id="conclusion">
             <h2>Conclusion</h2>
-            <p class="todo">[Write-up: connect the figures and tie to Chetty, Deming &amp; Friedman (2023).]</p>
+            <p>Overall, we found that attending a more expensive college is associated with higher earnings, but the relationship is relatively weak. When we looked at other school characteristics, we found that average SAT scores and the percentage of students receiving Pell Grants had stronger relationships with earnings than net price did. This is one reason we cannot assume that students earn more simply because they attended a more expensive college. Students at certain schools may have already been more likely to earn higher salaries, an issue also discussed by Chetty, Deming, and Friedman (2023).</p>
+            <p>We also found that a student's major may matter more for earnings than the college they attend, although this varies depending on the major. When deciding where to go to college, students should consider how much they would actually pay, what graduates in their intended major earn, and how much debt they may graduate with. This is why we wanted to include all of these factors on our website rather than only looking at the relationship between college costs and earnings.</p>
 
             <h2>Limitations</h2>
-            <p class="todo">[Write-up: federal aid students only, correlation not causation, earnings measured from
-                entry vs. from graduation, small programs suppressed, small for-profit group.]</p>
+            <p>One of the limitations we had throughout our project was the data we had available to us. Not every school had data for all of the variables we wanted to look at, and much of the earnings data only accounts for students who received federal financial aid. Additionally, when comparing earnings across colleges, we looked at earnings 10 years after enrolling, while for majors we looked at earnings five years after graduating. This is something to keep in mind when looking at our visualizations.</p>
+            <p>Another limitation of our project is that there are a lot of factors that can play a role in how much a student earns after graduating. While we found that students attending more expensive colleges tend to earn more, we cannot necessarily say that they earn more because they attended a more expensive college. For example, students attending more selective colleges may have already been more likely to earn higher salaries. Additionally, our research primarily focused on the financial aspects of attending college, which is only one part of what goes into a student's decision of where to attend college and what to major in.</p>
         </section>
 
         <section id="references">
             <h2>References</h2>
             <ul>
-                <li>U.S. Department of Education. <i>College Scorecard data</i> (institution-level and field-of-study
-                    files, updated June 10, 2026). <a href="https://collegescorecard.ed.gov/data/">https://collegescorecard.ed.gov/data/</a>.
-                    Institution file used for Figures 1-3, field-of-study file used for Figures 4-6.</li>
+                <li>U.S. Department of Education. <i>College Scorecard data: Most Recent Institution-Level Data and
+                    Most Recent Data by Field of Study</i> (updated June 10, 2026).
+                    <a href="https://collegescorecard.ed.gov/data/">https://collegescorecard.ed.gov/data/</a>
+                    (Figures 1–3 use the institution-level data; Figures 4–6 use the field-of-study data).</li>
                 <li>Chetty, R., Deming, D. J., &amp; Friedman, J. N. (2023). <i>Diversifying Society's Leaders? The
                     Determinants and Causal Effects of Admission to Highly Selective Private Colleges.</i> NBER Working
                     Paper 31492.</li>
-                <li>Plotly Technologies Inc. <i>Plotly.js</i>. <a href="https://plotly.com/javascript/">https://plotly.com/javascript/</a></li>
+                <li>Plotly Technologies Inc. <i>Plotly.js</i>. <a href="https://plotly.com/javascript/">https://plotly.com/javascript/</a>
+                    (interactive visualization library).</li>
             </ul>
         </section>
     </main>

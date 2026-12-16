@@ -79,8 +79,8 @@ nav ul li a:hover {
 #picker select {
     font-size: 1em;
     padding: 0.3em;
-    width: 300px;
-    margin-right: 1.2em;
+    width: 260px;
+    margin-right: 1em;
 }
 
 #picker #state-select {

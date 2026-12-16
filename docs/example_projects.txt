@@ -1,4 +1,0 @@
-Example projects from previous students. All hosted on GitHub:
-https://courtney-maynard.github.io/DataVisNationalParksFinalProject/
-https://annaeglass.github.io/
-https://iortizcaso.github.io/WorldHappinessReport/index.html
