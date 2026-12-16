@@ -38,26 +38,6 @@ The data files are not in this repository because of their size (see `.gitignore
 "PrivacySuppressed", "PS", and "NULL" set to missing; net price combines the public/private columns (also by family income
 bracket); bachelor's programs only (`CREDLEV == 3`) with reported 5-year earnings.
 
-## Folder structure
-```
-FinalProject/
-├── README.md
-├── index.html                  redirects the GitHub Pages link to site/
-├── site/                       the website
-│   ├── index.html              text and layout
-│   ├── css/style.css
-│   ├── js/app.js               all six figures and the school/major picker
-│   ├── js/plotly.min.js        Plotly.js library (bundled so the site works offline)
-│   └── data/site_data.js       data for the site, made by code/build_site_data.py
-├── code/
-│   ├── clean_scorecard.py      raw institution file -> Data/cleaned/scorecard_clean.csv
-│   ├── clean_field_of_study.py raw field-of-study file -> Data/cleaned/field_of_study_clean.csv
-│   └── build_site_data.py      cleaned CSVs -> site/data/site_data.js
-├── final_visuals.ipynb         static matplotlib versions of Figures 1, 4 and 5
-├── figures/                    PNGs saved by the notebook
-└── Data/                       raw/ and cleaned/ (not on GitHub)
-```
-
 ## How to run
 Requirements: Python 3 with pandas, numpy, matplotlib (3.10+), and seaborn (`pip install pandas numpy matplotlib seaborn`).
 From the `FinalProject` folder:
@@ -65,7 +45,6 @@ From the `FinalProject` folder:
 2. `python code/clean_field_of_study.py` (needs step 1's output)
 3. `python code/build_site_data.py` (rebuilds the website data)
 4. Open `site/index.html` in a browser. No server needed.
-5. Optional: run all cells in `final_visuals.ipynb` for the static figures.
 
 ## References
 - U.S. Department of Education. *College Scorecard data: Most Recent Institution-Level Data and Most Recent Data by Field of Study* (updated June 10, 2026). https://collegescorecard.ed.gov/data/ (Figures 1–3 use the institution-level data; Figures 4–6 use the field-of-study data).
